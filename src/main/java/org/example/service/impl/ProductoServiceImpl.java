@@ -1,0 +1,122 @@
+package org.example.service.impl;
+
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
+import org.example.entity.Estado;
+import org.example.entity.PersonaEntity;
+import org.example.entity.ProductoEntity;
+import org.example.repository.PersonaRepository;
+import org.example.repository.ProductoRepository;
+import org.example.request.ProductoRequest;
+import org.example.response.ProductoResponse;
+import org.example.service.ProductoService;
+import org.example.service.UploadFileService;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class ProductoServiceImpl implements ProductoService {
+
+    private final ProductoRepository productoRepository;
+    private final PersonaRepository personaRepository;
+    private final UploadFileService uploadFileService;
+
+    @Override
+    public ProductoEntity crearProducto(ProductoRequest productoRequest, MultipartFile file) throws IOException {
+        Optional<PersonaEntity> personaRelacionada = personaRepository.findById(productoRequest.getIdUsuario());
+        if (personaRelacionada.isEmpty()){
+            throw new EntityNotFoundException("No existe usuario con el ID: "+productoRequest.getIdUsuario());
+        }
+
+        String foto = uploadFileService.urlString(file, productoRequest.getNombre());
+        ProductoEntity producto = getEntity(productoRequest);
+        producto.setPersonaEntity(personaRelacionada.get());
+        producto.setFoto(foto);
+        return productoRepository.save(producto);
+    }
+
+    @Override
+    public ProductoResponse findById(Long id) {
+        ProductoEntity producto = productoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
+        return getResponse(producto);
+    }
+
+    @Override
+    public String actualizarProducto(Long id, ProductoRequest productoRequest, MultipartFile file) {
+        ProductoEntity productoActualizar = productoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Producto no encontrado"));
+
+        // 2. Verificar existencia del usuario/persona
+        PersonaEntity persona = personaRepository.findById(productoRequest.getIdUsuario())
+                .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado"));
+
+        productoActualizar.setNombre(productoRequest.getNombre());
+        productoActualizar.setCpu(productoRequest.getCpu());
+        productoActualizar.setDescripcion(productoRequest.getDescripcion());
+        if (productoRequest.getEstado() != null) {
+            productoActualizar.setEstado(Estado.valueOf(productoRequest.getEstado().trim().toUpperCase()));
+        }
+        productoActualizar.setPersonaEntity(persona);
+        if (file != null && !file.isEmpty()) {
+            try {
+                String nombreImagen = uploadFileService.urlString(file, productoRequest.getNombre());
+                productoActualizar.setFoto(nombreImagen);
+            } catch (IOException e) {
+                return "Error al procesar la imagen";
+            }
+        }
+        productoRepository.save(productoActualizar);
+        return "Producto actualizado exitosamente";
+    }
+
+    @Override
+    public List<ProductoResponse> lisProductoResponses() {
+        return productoRepository.findAllByOrderByIdAsc()
+                .stream()
+                .map(this::getResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<ProductoResponse> listProductoResponsesFilter(String filtro) {
+        List<ProductoEntity> entities;
+
+        if (filtro == null || filtro.isBlank()){
+            entities = productoRepository.findAllByOrderByIdAsc();
+        }else{
+            entities = productoRepository.findByPersonaEntityNombresContainingIgnoreCaseOrPersonaEntityApellidosContainingIgnoreCaseOrNombreContainingIgnoreCaseOrderByIdAsc(filtro,filtro,filtro);
+        }
+        return entities.stream()
+                .map(this::getResponse)
+                .collect(Collectors.toList());
+    }
+
+    public ProductoEntity getEntity(ProductoRequest productoRequest) {
+        ProductoEntity producto = new ProductoEntity();
+        producto.setNombre(productoRequest.getNombre());
+        producto.setCpu(productoRequest.getCpu());
+        producto.setEstado(Estado.valueOf(productoRequest.getEstado().toUpperCase()));
+        producto.setDescripcion(productoRequest.getDescripcion());
+        return producto;
+    }
+
+    public ProductoResponse getResponse(ProductoEntity producto){
+        ProductoResponse productoResponse = new ProductoResponse();
+        String usuario = producto.getPersonaEntity().getUsua_crea();
+        productoResponse.setEstado(producto.getEstado().name());
+        productoResponse.setId(producto.getId());
+        productoResponse.setUsuario(usuario);
+        productoResponse.setNombre(producto.getNombre());
+        productoResponse.setCpu(producto.getCpu());
+        productoResponse.setDescripcion(producto.getDescripcion());
+        productoResponse.setFoto(producto.getFoto());
+        return productoResponse;
+    }
+}
