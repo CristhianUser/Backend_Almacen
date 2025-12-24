@@ -14,4 +14,5 @@ public interface ProductoService {
     String actualizarProducto(Long id, ProductoRequest productoRequest, MultipartFile file);
     List<ProductoResponse> lisProductoResponses();
     List<ProductoResponse> listProductoResponsesFilter(String filtro);
+    List<ProductoResponse> listProductosResponsefindByIdUsuario();
 }

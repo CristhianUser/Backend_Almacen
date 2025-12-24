@@ -2,7 +2,7 @@ package org.example.controller;
 
 import lombok.RequiredArgsConstructor;
 import org.example.entity.InformeEntity;
-import org.example.request.InformeComplete;
+import org.example.request.InformeRequest;
 import org.example.service.InformeService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,8 +16,8 @@ public class InformeController {
     private final InformeService informeService;
 
     @PostMapping("/createInforme")
-    public String CrearInforme(@RequestBody InformeComplete informeComplete){
-        return informeService.crearInforme(informeComplete);
+    public String CrearInforme(@RequestBody InformeRequest informeRequest){
+        return informeService.crearInforme(informeRequest);
     }
 
     @GetMapping("/listInformes")

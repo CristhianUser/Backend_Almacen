@@ -9,6 +9,7 @@ import java.util.Optional;
 public interface ProductoRepository extends JpaRepository<ProductoEntity, Long> {
     Optional<ProductoEntity> findByNombre(String nombre);
     List<ProductoEntity> findAllByOrderByIdAsc();
+    List<ProductoEntity> findByPersonaEntityId(Long id);
     List<ProductoEntity> findByPersonaEntityNombresContainingIgnoreCaseOrPersonaEntityApellidosContainingIgnoreCaseOrNombreContainingIgnoreCaseOrderByIdAsc(
             String nombres,
             String apellidos,

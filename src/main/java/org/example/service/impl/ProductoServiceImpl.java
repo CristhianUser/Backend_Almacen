@@ -11,6 +11,7 @@ import org.example.request.ProductoRequest;
 import org.example.response.ProductoResponse;
 import org.example.service.ProductoService;
 import org.example.service.UploadFileService;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -33,7 +34,6 @@ public class ProductoServiceImpl implements ProductoService {
         if (personaRelacionada.isEmpty()){
             throw new EntityNotFoundException("No existe usuario con el ID: "+productoRequest.getIdUsuario());
         }
-
         String foto = uploadFileService.urlString(file, productoRequest.getNombre());
         ProductoEntity producto = getEntity(productoRequest);
         producto.setPersonaEntity(personaRelacionada.get());
@@ -96,6 +96,14 @@ public class ProductoServiceImpl implements ProductoService {
         return entities.stream()
                 .map(this::getResponse)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<ProductoResponse> listProductosResponsefindByIdUsuario() {
+        String documento = SecurityContextHolder.getContext().getAuthentication().getName();
+        PersonaEntity personaEntity = personaRepository.findByNumDoc(documento).orElseThrow(() -> new RuntimeException("USUARIO NO AUTENTICADO"));
+        List<ProductoEntity> entities = productoRepository.findByPersonaEntityId(personaEntity.getId());
+        return entities.stream().map(this::getResponse).collect(Collectors.toList());
     }
 
     public ProductoEntity getEntity(ProductoRequest productoRequest) {

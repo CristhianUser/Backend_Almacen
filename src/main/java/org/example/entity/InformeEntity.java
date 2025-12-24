@@ -7,8 +7,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.Date;
-import java.util.HashSet;
-import java.util.Set;
 
 @Entity
 @Getter
@@ -19,9 +17,14 @@ public class InformeEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Enumerated(EnumType.STRING)
+    private EstadoInforme estadoInforme;
     @ManyToOne
     @JoinColumn(name = "usuario_id")
     private PersonaEntity personaEntity;
-    private Set<String> motivos = new HashSet<>();
+    @ManyToOne
+    @JoinColumn(name = "producto_id")
+    private ProductoEntity productoEntity;
+    private String descripcion;
     private Date fecha;
 }

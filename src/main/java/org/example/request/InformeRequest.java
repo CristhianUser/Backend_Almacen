@@ -7,6 +7,8 @@ import java.util.Set;
 
 @Data
 public class InformeRequest {
-    private Long idUsuario;
-    private Set<String> motivos;
+    private String estado;
+    private Long idActivo;
+    private String descripcion;
+    private String recomendaciones;
 }
