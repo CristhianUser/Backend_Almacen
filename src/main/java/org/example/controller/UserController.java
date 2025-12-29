@@ -1,7 +1,10 @@
 package org.example.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.example.request.InformeRequest;
+import org.example.response.InformeResponse;
 import org.example.response.ProductoResponse;
+import org.example.service.InformeService;
 import org.example.service.ProductoService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,6 +17,7 @@ import java.util.List;
 public class UserController {
 
     private final ProductoService productoService;
+    private final InformeService informeService;
 
     @GetMapping("/saludo")
     public ResponseEntity<String> saludo(){
@@ -23,6 +27,16 @@ public class UserController {
     @GetMapping("/mis-activos")
     public ResponseEntity<List<ProductoResponse>> listadeActivosByUsuario(){
         return ResponseEntity.ok(productoService.listProductosResponsefindByIdUsuario());
+    }
+
+    @PostMapping("/crear-informe")
+    public ResponseEntity<String> crearInformeByUsuario(@RequestBody InformeRequest informeRequest){
+        return ResponseEntity.ok(informeService.crearInforme(informeRequest));
+    }
+
+    @GetMapping("/mis-informes")
+    public ResponseEntity<List<InformeResponse>> listadeInformesByUsuario(){
+        return ResponseEntity.ok(informeService.listaByUsuarioInformeResponses());
     }
 
     @PostMapping("/registrar-mi-activo")

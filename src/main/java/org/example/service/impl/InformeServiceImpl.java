@@ -9,13 +9,16 @@ import org.example.repository.InformeRepository;
 import org.example.repository.PersonaRepository;
 import org.example.repository.ProductoRepository;
 import org.example.request.InformeRequest;
+import org.example.response.InformeResponse;
 import org.example.service.InformeService;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -37,16 +40,25 @@ public class InformeServiceImpl implements InformeService {
 
         informe.setPersonaEntity(personaEntity);
         informe.setProductoEntity(productoEntity);
-        informe.setEstadoInforme(EstadoInforme.valueOf(informeRequest.getEstado().toUpperCase().trim()));
+        informe.setEstadoInforme(EstadoInforme.EN_ESPERA);
+        informe.setMotivo(informeRequest.getMotivo());
         informe.setDescripcion(informeRequest.getDescripcion());
         informe.setFecha(new Date(System.currentTimeMillis()));
         informeRepository.save(informe);
-        return "Informe y Observación creados con éxito con ID: " + informe.getId();
+        return "Informe creados con éxito";
     }
 
     @Override
     public String actualizarInforme(InformeRequest informeRequest) {
         return "";
+    }
+
+    @Override
+    public List<InformeResponse> listaByUsuarioInformeResponses() {
+        String documento = SecurityContextHolder.getContext().getAuthentication().getName();
+        PersonaEntity personaEntity = personaRepository.findByNumDoc(documento).orElseThrow(() -> new UsernameNotFoundException("No se encuentra logueado"));
+        List<InformeEntity> informeEntities = informeRepository.findByPersonaEntityId(personaEntity.getId());
+        return informeEntities.stream().map(this::getEntity).collect(Collectors.toList());
     }
 
     @Override
@@ -62,6 +74,16 @@ public class InformeServiceImpl implements InformeService {
     @Override
     public void eliminarInforme(Long id) {
 
+    }
+
+    private InformeResponse getEntity(InformeEntity informeEntity){
+        InformeResponse informeResponse = new InformeResponse();
+        informeResponse.setEstado(informeEntity.getEstadoInforme().name());
+        informeResponse.setMotivo(informeEntity.getMotivo());
+        informeResponse.setDescripcion(informeEntity.getDescripcion());
+        informeResponse.setProducto(informeEntity.getProductoEntity().getNombre());
+        informeResponse.setFecha(informeEntity.getFecha());
+        return informeResponse;
     }
 
 }

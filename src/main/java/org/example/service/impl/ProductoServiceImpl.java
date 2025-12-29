@@ -103,7 +103,7 @@ public class ProductoServiceImpl implements ProductoService {
         String documento = SecurityContextHolder.getContext().getAuthentication().getName();
         PersonaEntity personaEntity = personaRepository.findByNumDoc(documento).orElseThrow(() -> new RuntimeException("USUARIO NO AUTENTICADO"));
         List<ProductoEntity> entities = productoRepository.findByPersonaEntityId(personaEntity.getId());
-        return entities.stream().map(this::getResponse).collect(Collectors.toList());
+            return entities.stream().map(this::getResponse).collect(Collectors.toList());
     }
 
     public ProductoEntity getEntity(ProductoRequest productoRequest) {

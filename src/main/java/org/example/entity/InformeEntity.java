@@ -25,6 +25,7 @@ public class InformeEntity {
     @ManyToOne
     @JoinColumn(name = "producto_id")
     private ProductoEntity productoEntity;
+    private String motivo;
     private String descripcion;
     private Date fecha;
 }

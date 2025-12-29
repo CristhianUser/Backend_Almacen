@@ -18,7 +18,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @Entity
-@Table(name = "personas")
+@Table(name = "usuarios")
 @Getter
 @Setter
 @AllArgsConstructor
