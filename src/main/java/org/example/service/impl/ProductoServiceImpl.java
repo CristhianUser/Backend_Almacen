@@ -103,13 +103,19 @@ public class ProductoServiceImpl implements ProductoService {
         String documento = SecurityContextHolder.getContext().getAuthentication().getName();
         PersonaEntity personaEntity = personaRepository.findByNumDoc(documento).orElseThrow(() -> new RuntimeException("USUARIO NO AUTENTICADO"));
         List<ProductoEntity> entities = productoRepository.findByPersonaEntityId(personaEntity.getId());
-            return entities.stream().map(this::getResponse).collect(Collectors.toList());
+        return entities.stream().map(this::getResponse).collect(Collectors.toList());
     }
 
     @Override
     public String crearProductoByUsuario(ProductoRequest productoRequest, MultipartFile file) throws IOException {
         String documento = SecurityContextHolder.getContext().getAuthentication().getName();
         PersonaEntity personaEntity = personaRepository.findByNumDoc(documento).orElseThrow(()-> new EntityNotFoundException("No te encuentras logueado para realizar este proceso"));
+        List<ProductoEntity> activosEntities = productoRepository.findByPersonaEntityId(personaEntity.getId());
+
+        if (activosEntities.size() <= 6){
+            return "Has alcanzado el limite de activos que se pueden registrar";
+        }
+
         ProductoEntity producto = new ProductoEntity();
         producto.setPersonaEntity(personaEntity);
         producto.setEstado(Estado.valueOf(productoRequest.getEstado()));
