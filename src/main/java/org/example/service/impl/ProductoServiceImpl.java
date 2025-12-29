@@ -112,7 +112,7 @@ public class ProductoServiceImpl implements ProductoService {
         PersonaEntity personaEntity = personaRepository.findByNumDoc(documento).orElseThrow(()-> new EntityNotFoundException("No te encuentras logueado para realizar este proceso"));
         List<ProductoEntity> activosEntities = productoRepository.findByPersonaEntityId(personaEntity.getId());
 
-        if (activosEntities.size() <= 6){
+        if (activosEntities.size() >= 6){
             return "Has alcanzado el limite de activos que se pueden registrar";
         }
 
