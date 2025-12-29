@@ -106,6 +106,22 @@ public class ProductoServiceImpl implements ProductoService {
             return entities.stream().map(this::getResponse).collect(Collectors.toList());
     }
 
+    @Override
+    public String crearProductoByUsuario(ProductoRequest productoRequest, MultipartFile file) throws IOException {
+        String documento = SecurityContextHolder.getContext().getAuthentication().getName();
+        PersonaEntity personaEntity = personaRepository.findByNumDoc(documento).orElseThrow(()-> new EntityNotFoundException("No te encuentras logueado para realizar este proceso"));
+        ProductoEntity producto = new ProductoEntity();
+        producto.setPersonaEntity(personaEntity);
+        producto.setEstado(Estado.valueOf(productoRequest.getEstado()));
+        producto.setNombre(productoRequest.getNombre());
+        producto.setCpu(productoRequest.getCpu());
+        producto.setDescripcion(productoRequest.getDescripcion());
+        String foto = uploadFileService.urlString(file,productoRequest.getNombre());
+        producto.setFoto(foto);
+        productoRepository.save(producto);
+        return "Activo registrado con exito";
+    }
+
     public ProductoEntity getEntity(ProductoRequest productoRequest) {
         ProductoEntity producto = new ProductoEntity();
         producto.setNombre(productoRequest.getNombre());

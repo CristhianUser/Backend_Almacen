@@ -2,14 +2,18 @@ package org.example.controller;
 
 import lombok.RequiredArgsConstructor;
 import org.example.request.InformeRequest;
+import org.example.request.ProductoRequest;
 import org.example.response.InformeResponse;
 import org.example.response.ProductoResponse;
 import org.example.service.InformeService;
 import org.example.service.ProductoService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 @RequestMapping("/api/user/v1")
 @RestController
@@ -22,6 +26,12 @@ public class UserController {
     @GetMapping("/saludo")
     public ResponseEntity<String> saludo(){
         return ResponseEntity.ok("Hola usuario");
+    }
+
+    @PostMapping("/crear-activo")
+    public ResponseEntity<String> crearActivoByUsuario(@RequestPart("fotoFile")MultipartFile file,
+                                                       @RequestPart("producto")ProductoRequest productoRequest) throws IOException {
+        return ResponseEntity.ok(productoService.crearProductoByUsuario(productoRequest,file));
     }
 
     @GetMapping("/mis-activos")
