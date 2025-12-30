@@ -43,7 +43,7 @@ public class InformeServiceImpl implements InformeService {
         informe.setEstadoInforme(EstadoInforme.EN_ESPERA);
         informe.setMotivo(informeRequest.getMotivo());
         informe.setDescripcion(informeRequest.getDescripcion());
-        informe.setFecha(new Date(System.currentTimeMillis()));
+        informe.setFechaInforme(new Date(System.currentTimeMillis()));
         informeRepository.save(informe);
         return "Informe creados con éxito";
     }
@@ -82,7 +82,7 @@ public class InformeServiceImpl implements InformeService {
         informeResponse.setMotivo(informeEntity.getMotivo());
         informeResponse.setDescripcion(informeEntity.getDescripcion());
         informeResponse.setProducto(informeEntity.getProductoEntity().getNombre());
-        informeResponse.setFecha(informeEntity.getFecha());
+        informeResponse.setFecha(informeEntity.getFechaInforme());
         return informeResponse;
     }
 

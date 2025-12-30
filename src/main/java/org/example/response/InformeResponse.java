@@ -9,6 +9,8 @@ public class InformeResponse {
     private String estado;
     private String producto;
     private String motivo;
-    private String descripcion;
     private Date fecha;
+    private String descripcion;
+    private Date fechaSolucion;
+    private String solucion;
 }

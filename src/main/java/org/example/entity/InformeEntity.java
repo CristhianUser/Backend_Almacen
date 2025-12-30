@@ -26,6 +26,8 @@ public class InformeEntity {
     @JoinColumn(name = "producto_id")
     private ProductoEntity productoEntity;
     private String motivo;
+    private Date fechaInforme;
     private String descripcion;
-    private Date fecha;
+    private Date fechaSolucion;
+    private String solucion;
 }
