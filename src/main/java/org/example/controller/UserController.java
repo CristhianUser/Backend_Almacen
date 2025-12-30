@@ -53,4 +53,22 @@ public class UserController {
     public ResponseEntity<String> crearActivos(){
         return ResponseEntity.ok("Activo creado con exito");
     }
+
+    @PatchMapping("/{id}/estado")
+    public ResponseEntity<?> actualizarEstado(@PathVariable Long id, @RequestBody Map<String, String> body) {
+        try {
+            // Extraemos el valor del JSON: { "estado": "CRITICO" }
+            String nuevoEstadoStr = body.get("estado");
+
+            if (nuevoEstadoStr == null) {
+                return ResponseEntity.badRequest().body("El campo 'estado' es requerido.");
+            }
+            productoService.actualizarEstado(id, nuevoEstadoStr);
+            return ResponseEntity.ok(Map.of("message", "Estado actualizado con éxito"));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body("Estado no válido: " + e.getMessage());
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body("Error: " + e.getMessage());
+        }
+    }
 }

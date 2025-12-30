@@ -16,4 +16,5 @@ public interface ProductoService {
     List<ProductoResponse> listProductoResponsesFilter(String filtro);
     List<ProductoResponse> listProductosResponsefindByIdUsuario();
     String crearProductoByUsuario(ProductoRequest productoRequest, MultipartFile file) throws IOException;
+    void actualizarEstado(Long id, String nuevoEstado);
 }

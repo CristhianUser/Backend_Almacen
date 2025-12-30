@@ -128,6 +128,12 @@ public class ProductoServiceImpl implements ProductoService {
         return "Activo registrado con exito";
     }
 
+    @Override
+    public void actualizarEstado(Long id, String nuevoEstado) {
+        Estado estado = Estado.valueOf(nuevoEstado.trim().toUpperCase());
+        productoRepository.updateEstadoOnly(id, estado);
+    }
+
     public ProductoEntity getEntity(ProductoRequest productoRequest) {
         ProductoEntity producto = new ProductoEntity();
         producto.setNombre(productoRequest.getNombre());
