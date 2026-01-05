@@ -13,6 +13,7 @@ import org.example.service.ProductoService;
 import org.example.service.UploadFileService;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -134,6 +135,14 @@ public class ProductoServiceImpl implements ProductoService {
         productoRepository.updateEstadoOnly(id, estado);
     }
 
+    @Override
+    public void eliminarActivo(Long id) {
+       ProductoEntity producto = productoRepository.findById(id).orElseThrow(
+                                 () -> new RuntimeException("Producto no encontrado"));
+       producto.setActivo(!producto.isActivo());
+       productoRepository.save(producto);
+    }
+
     public ProductoEntity getEntity(ProductoRequest productoRequest) {
         ProductoEntity producto = new ProductoEntity();
         producto.setNombre(productoRequest.getNombre());
@@ -145,7 +154,7 @@ public class ProductoServiceImpl implements ProductoService {
 
     public ProductoResponse getResponse(ProductoEntity producto){
         ProductoResponse productoResponse = new ProductoResponse();
-        String usuario = producto.getPersonaEntity().getUsua_crea();
+        String usuario = producto.getPersonaEntity().getUsua_crea().trim().toUpperCase();
         productoResponse.setEstado(producto.getEstado().name());
         productoResponse.setId(producto.getId());
         productoResponse.setUsuario(usuario);
@@ -153,6 +162,7 @@ public class ProductoServiceImpl implements ProductoService {
         productoResponse.setCpu(producto.getCpu());
         productoResponse.setDescripcion(producto.getDescripcion());
         productoResponse.setFoto(producto.getFoto());
+        productoResponse.setActivo(producto.isActivo());
         return productoResponse;
     }
 }

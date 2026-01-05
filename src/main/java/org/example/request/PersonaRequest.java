@@ -7,5 +7,7 @@ import lombok.Setter;
 @Setter
 public class PersonaRequest {
     private String dni;
+    private String nombres;
+    private String apellidos;
     private String password;
 }

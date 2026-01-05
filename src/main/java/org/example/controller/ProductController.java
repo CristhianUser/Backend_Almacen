@@ -44,4 +44,10 @@ public class ProductController {
         return ResponseEntity.ok(productoService.actualizarProducto(id, productoRequest, file));
     }
 
+    @PatchMapping("/producto/eliminar/{id}")
+    public ResponseEntity<Void> eliminarProducto(@PathVariable Long id){
+        productoService.eliminarActivo(id);
+        return ResponseEntity.ok().build();
+    }
+
 }

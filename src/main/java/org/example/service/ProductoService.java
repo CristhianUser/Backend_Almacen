@@ -17,4 +17,5 @@ public interface ProductoService {
     List<ProductoResponse> listProductosResponsefindByIdUsuario();
     String crearProductoByUsuario(ProductoRequest productoRequest, MultipartFile file) throws IOException;
     void actualizarEstado(Long id, String nuevoEstado);
+    void eliminarActivo(Long id);
 }

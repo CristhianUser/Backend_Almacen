@@ -191,37 +191,22 @@ public class PersonaServiceImpl implements PersonaService {
     }
 
     private PersonaEntity getEntity(PersonaRequest personaRequest) {
-        ReniecResponse response = reniecClient.getPersonaReniec(personaRequest.getDni(), "Bearer " + token);
         PersonaEntity personaEntity = new PersonaEntity();
-        if (response != null) {
-            personaEntity.setNombres(response.getFirst_name());
-            personaEntity.setApellidos(response.getFirst_last_name() + " " + response.getSecond_last_name());
-            personaEntity.setNumDoc(response.getDocument_number());
+        String nombreCompleto = personaRequest.getNombres() + " " + personaRequest.getApellidos();
+        if (personaRequest != null) {
+            String nombres = personaRequest.getNombres().trim().replaceAll("\\s+", " ").toUpperCase();
+            String apellidos = personaRequest.getApellidos().trim().replaceAll("\\s+", " ").toUpperCase();
+            personaEntity.setNombres(nombres);
+            personaEntity.setApellidos(apellidos);
+            personaEntity.setNumDoc(personaRequest.getDni().trim());
             personaEntity.setContraseña(passwordEncoder.encode(personaRequest.getPassword()));
             personaEntity.setTipoDoc("1");
-            personaEntity.setUsua_crea(response.getFull_name());
+            personaEntity.setUsua_crea(nombreCompleto.toUpperCase());
             personaEntity.setDate_crea(new Timestamp(System.currentTimeMillis()));
             personaEntity.setIsAccountNonLocked(Constans.STATUS_ACTIVE);
             personaEntity.setIsAccountNonExpired(Constans.STATUS_ACTIVE);
             personaEntity.setIsEnabled(Constans.STATUS_ACTIVE);
             personaEntity.setIsCredentialsNonExpired(Constans.STATUS_ACTIVE);
-            return personaEntity;
-        }
-        return null;
-    }
-    
-    private PersonaEntity getEntityRetrofit(PersonaRequest personaRequest) throws Exception{
-        Call<ReniecResponse> callReniec = reniecService.getPersonaReniec(
-                "Bearer " + token,
-                personaRequest.getDni());
-
-        Response<ReniecResponse> execute = callReniec.execute();
-        
-        if (execute.isSuccessful() && Objects.nonNull(execute.body())) {
-            ReniecResponse response = execute.body();
-            PersonaEntity personaEntity = new PersonaEntity();
-            personaEntity.setNombres(response.getFull_name());
-
             return personaEntity;
         }
         return null;
