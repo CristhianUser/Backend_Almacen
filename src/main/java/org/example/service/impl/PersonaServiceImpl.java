@@ -20,7 +20,6 @@ import org.example.retrofit.ReniecService;
 import org.example.service.JwtService;
 import org.example.service.PersonaService;
 import org.example.service.UsuarioService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -28,8 +27,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import retrofit2.Call;
-import retrofit2.Response;
 
 import java.sql.Timestamp;
 import java.util.*;
@@ -154,7 +151,8 @@ public class PersonaServiceImpl implements PersonaService {
     public PersonaResponse actualizarDatos(String dni, PersonaUpdate personaUpdate) {
         PersonaEntity personaEntity = personaRepository.findByNumDoc(dni).orElseThrow(()->new RuntimeException("No existe un usuario con ese ese documento: "+dni));
         personaEntity.setNombres(personaUpdate.getNombres());
-        personaEntity.setApellidos(personaUpdate.getApellidoPaterno() + " " +personaUpdate.getApellidoMaterno());
+        personaEntity.setApellidoPaterno(personaUpdate.getApellidoPaterno());
+        personaEntity.setApellidoMaterno(personaUpdate.getApellidoMaterno());
         personaRepository.save(personaEntity);
         return getResponse(personaEntity);
     }
@@ -168,7 +166,8 @@ public class PersonaServiceImpl implements PersonaService {
             PersonaEntity nuevaPersona = getEntity(personaRequest);
             personaExistente.setNombres(nuevaPersona.getNombres());
             personaExistente.setNumDoc(nuevaPersona.getNumDoc());
-            personaExistente.setApellidos(nuevaPersona.getApellidos());
+            personaExistente.setApellidoPaterno(nuevaPersona.getApellidoPaterno());
+            personaExistente.setApellidoMaterno(nuevaPersona.getApellidoMaterno());
             personaExistente.setDate_crea(new Timestamp(System.currentTimeMillis()));
             personaRepository.save(personaExistente);
             return getResponse(nuevaPersona);
@@ -177,14 +176,20 @@ public class PersonaServiceImpl implements PersonaService {
     }
 
     @Override
-    public List<PersonaResponse> listaPersonasbyBD() {
+    public List<PersonaResponse> listaPersonasbyBD(String filtro) {
         List<PersonaResponse> personaResponses = new ArrayList<>();
-        List<PersonaEntity> personaEntities = personaRepository.findAll();
-        for(PersonaEntity personaEntity:personaEntities){
-            PersonaResponse personaResponse = getResponse(personaEntity);
-            Set<String> nombresroles = personaEntity.getRoles()
-                    .stream().map(rol -> rol.getNombreRol()).collect(Collectors.toSet());
-            personaResponse.setRoles(nombresroles);
+        List<PersonaEntity> personaEntities;
+
+        if (filtro == null || filtro.isBlank()) {
+            personaEntities = personaRepository.findAllByOrderByIdAsc();
+        } else {
+            personaEntities = personaRepository.findByNombresContainingIgnoreCaseOrApellidoPaternoContainingIgnoreCaseOrApellidoMaternoContainingIgnoreCase(filtro, filtro, filtro);
+        }
+        for (PersonaEntity persona:personaEntities){
+            PersonaResponse personaResponse = getResponse(persona);
+            personaResponse.setRoles(persona.getRoles().stream()
+                    .map(rol -> rol.getNombreRol())
+                    .collect(Collectors.toSet()));
             personaResponses.add(personaResponse);
         }
         return personaResponses;
@@ -192,12 +197,14 @@ public class PersonaServiceImpl implements PersonaService {
 
     private PersonaEntity getEntity(PersonaRequest personaRequest) {
         PersonaEntity personaEntity = new PersonaEntity();
-        String nombreCompleto = personaRequest.getNombres() + " " + personaRequest.getApellidos();
+        String nombreCompleto = personaRequest.getNombres() + " " + personaRequest.getApellidoPaterno() + " " + personaRequest.getApellidoMaterno();
         if (personaRequest != null) {
             String nombres = personaRequest.getNombres().trim().replaceAll("\\s+", " ").toUpperCase();
-            String apellidos = personaRequest.getApellidos().trim().replaceAll("\\s+", " ").toUpperCase();
             personaEntity.setNombres(nombres);
-            personaEntity.setApellidos(apellidos);
+            personaEntity.setApellidoPaterno(personaRequest.getApellidoPaterno().toUpperCase());
+            personaEntity.setApellidoMaterno(personaRequest.getApellidoMaterno().toUpperCase());
+            personaEntity.setSede(personaRequest.getSede().toUpperCase().trim());
+            personaEntity.setArea(personaRequest.getArea().toUpperCase().trim());
             personaEntity.setNumDoc(personaRequest.getDni().trim());
             personaEntity.setContraseña(passwordEncoder.encode(personaRequest.getPassword()));
             personaEntity.setTipoDoc("1");
@@ -216,8 +223,10 @@ public class PersonaServiceImpl implements PersonaService {
         PersonaResponse personaResponse = new PersonaResponse();
         personaResponse.setId(personaEntity.getId());
         personaResponse.setNombres(personaEntity.getNombres());
-        personaResponse.setApellidoPaterno(personaEntity.getApellidos().split(" ")[0]);
-        personaResponse.setApellidoMaterno(personaEntity.getApellidos().split(" ")[1]);
+        personaResponse.setApellidoPaterno(personaEntity.getApellidoPaterno());
+        personaResponse.setApellidoMaterno(personaEntity.getApellidoMaterno());
+        personaResponse.setSede(personaEntity.getSede());
+        personaResponse.setArea(personaEntity.getArea());
         personaResponse.setNumeroDoc(personaEntity.getNumDoc());
         return personaResponse;
     }

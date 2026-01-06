@@ -1,7 +1,6 @@
 package org.example.service;
 
 
-import org.example.entity.PersonaEntity;
 import org.example.request.PersonaRequest;
 import org.example.request.PersonaUpdate;
 import org.example.request.SignInRequest;
@@ -21,5 +20,5 @@ public interface PersonaService {
     PersonaResponse buscarPersona(String dni);
     PersonaResponse actualizarDatos(String dni, PersonaUpdate personaUpdate);
     PersonaResponse actualizarPersona(String dni, PersonaRequest personaRequest);
-    List<PersonaResponse> listaPersonasbyBD();
+    List<PersonaResponse> listaPersonasbyBD(String filtro);
 }

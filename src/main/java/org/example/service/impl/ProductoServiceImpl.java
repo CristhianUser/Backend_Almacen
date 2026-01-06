@@ -13,7 +13,6 @@ import org.example.service.ProductoService;
 import org.example.service.UploadFileService;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -92,7 +91,7 @@ public class ProductoServiceImpl implements ProductoService {
         if (filtro == null || filtro.isBlank()){
             entities = productoRepository.findAllByOrderByIdAsc();
         }else{
-            entities = productoRepository.findByPersonaEntityNombresContainingIgnoreCaseOrPersonaEntityApellidosContainingIgnoreCaseOrNombreContainingIgnoreCaseOrderByIdAsc(filtro,filtro,filtro);
+            entities = productoRepository.findByPersonaEntityNombresContainingIgnoreCaseOrPersonaEntityApellidoPaternoContainingIgnoreCaseOrOrPersonaEntityApellidoMaternoContainingIgnoreCaseOrNombreContainingIgnoreCaseOrderByIdAsc(filtro,filtro,filtro,filtro);
         }
         return entities.stream()
                 .map(this::getResponse)
@@ -103,7 +102,8 @@ public class ProductoServiceImpl implements ProductoService {
     public List<ProductoResponse> listProductosResponsefindByIdUsuario() {
         String documento = SecurityContextHolder.getContext().getAuthentication().getName();
         PersonaEntity personaEntity = personaRepository.findByNumDoc(documento).orElseThrow(() -> new RuntimeException("USUARIO NO AUTENTICADO"));
-        List<ProductoEntity> entities = productoRepository.findByPersonaEntityId(personaEntity.getId());
+        List<ProductoEntity> entities = productoRepository.findByPersonaEntityIdOrderByIdAsc(personaEntity.getId());
+
         return entities.stream().map(this::getResponse).collect(Collectors.toList());
     }
 
@@ -111,11 +111,7 @@ public class ProductoServiceImpl implements ProductoService {
     public String crearProductoByUsuario(ProductoRequest productoRequest, MultipartFile file) throws IOException {
         String documento = SecurityContextHolder.getContext().getAuthentication().getName();
         PersonaEntity personaEntity = personaRepository.findByNumDoc(documento).orElseThrow(()-> new EntityNotFoundException("No te encuentras logueado para realizar este proceso"));
-        List<ProductoEntity> activosEntities = productoRepository.findByPersonaEntityId(personaEntity.getId());
-
-        if (activosEntities.size() >= 6){
-            return "Has alcanzado el limite de activos que se pueden registrar";
-        }
+        List<ProductoEntity> activosEntities = productoRepository.findByPersonaEntityIdOrderByIdAsc(personaEntity.getId());
 
         ProductoEntity producto = new ProductoEntity();
         producto.setPersonaEntity(personaEntity);

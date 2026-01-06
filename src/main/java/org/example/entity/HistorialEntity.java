@@ -12,4 +12,5 @@ public class HistorialEntity {
     @OneToOne
     @JoinColumn(name = "producto_id")
     private ProductoEntity productoEntity;
+
 }

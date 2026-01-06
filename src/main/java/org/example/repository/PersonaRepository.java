@@ -8,4 +8,6 @@ import java.util.Optional;
 
 public interface PersonaRepository extends JpaRepository<PersonaEntity, Long> {
     Optional<PersonaEntity> findByNumDoc(String dni);
+    List<PersonaEntity> findAllByOrderByIdAsc();
+    List<PersonaEntity> findByNombresContainingIgnoreCaseOrApellidoPaternoContainingIgnoreCaseOrApellidoMaternoContainingIgnoreCase(String nombre, String apellidoPaterno, String apellidoMaterno);
 }

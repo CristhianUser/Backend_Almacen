@@ -18,6 +18,8 @@ public class PersonaResponse {
     private String nombres;
     private String apellidoPaterno;
     private String apellidoMaterno;
+    private String sede;
+    private String area;
     private String numeroDoc;
 
     private Set<String> roles = new HashSet<>();

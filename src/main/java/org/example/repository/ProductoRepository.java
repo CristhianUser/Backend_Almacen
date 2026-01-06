@@ -14,10 +14,11 @@ import java.util.Optional;
 public interface ProductoRepository extends JpaRepository<ProductoEntity, Long> {
     Optional<ProductoEntity> findByNombre(String nombre);
     List<ProductoEntity> findAllByOrderByIdAsc();
-    List<ProductoEntity> findByPersonaEntityId(Long id);
-    List<ProductoEntity> findByPersonaEntityNombresContainingIgnoreCaseOrPersonaEntityApellidosContainingIgnoreCaseOrNombreContainingIgnoreCaseOrderByIdAsc(
+    List<ProductoEntity> findByPersonaEntityIdOrderByIdAsc(Long id);
+    List<ProductoEntity> findByPersonaEntityNombresContainingIgnoreCaseOrPersonaEntityApellidoPaternoContainingIgnoreCaseOrOrPersonaEntityApellidoMaternoContainingIgnoreCaseOrNombreContainingIgnoreCaseOrderByIdAsc(
             String nombres,
-            String apellidos,
+            String apellidoPaterno,
+            String apellidoMaterno,
             String nombreProducto
     );
     @Modifying

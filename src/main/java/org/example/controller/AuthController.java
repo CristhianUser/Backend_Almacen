@@ -42,11 +42,6 @@ public class AuthController {
         return ResponseEntity.ok(personaService.getTokenRefreshToken(refreshRequest.getRefreshToken()));
     }
 
-    @GetMapping("/lista/personas")
-    public List<PersonaResponse> personaResponseList(){
-        return personaService.listaPersonasbyBD();
-    }
-
     @GetMapping("/clave")
     public ResponseEntity<String> getClave(){
         Key key = Keys.secretKeyFor(SignatureAlgorithm.HS512);

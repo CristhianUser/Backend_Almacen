@@ -8,6 +8,9 @@ import lombok.Setter;
 public class PersonaRequest {
     private String dni;
     private String nombres;
-    private String apellidos;
+    private String apellidoPaterno;
+    private String apellidoMaterno;
+    private String sede;
+    private String area;
     private String password;
 }

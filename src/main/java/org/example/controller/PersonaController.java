@@ -1,7 +1,6 @@
 package org.example.controller;
 
 import lombok.RequiredArgsConstructor;
-import org.example.entity.PersonaEntity;
 import org.example.request.PersonaRequest;
 import org.example.request.PersonaUpdate;
 import org.example.response.PersonaResponse;
@@ -37,8 +36,8 @@ public class PersonaController {
     }
 
     @GetMapping("/listUsuarios")
-    public List<PersonaResponse> listaPersonasByDb(){
-        return personaService.listaPersonasbyBD();
+    public List<PersonaResponse> listaPersonasByDb(@RequestParam(name = "search", required = false) String buscar){
+        return personaService.listaPersonasbyBD(buscar);
     }
 
     @GetMapping("/find/{dni}")

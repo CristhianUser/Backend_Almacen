@@ -31,7 +31,10 @@ public class PersonaEntity implements UserDetails {
     private String contraseña;
     private String tipoDoc;
     private String nombres;
-    private String apellidos;
+    private String apellidoPaterno;
+    private String apellidoMaterno;
+    private String sede;
+    private String area;
     private String usua_crea;
     private Boolean isAccountNonExpired;
     private Boolean isEnabled;
