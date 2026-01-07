@@ -71,4 +71,11 @@ public class UserController {
             return ResponseEntity.internalServerError().body("Error: " + e.getMessage());
         }
     }
+
+    @PatchMapping("/archivarActivo/{id}")
+    public ResponseEntity<Void> archivarActivo(@PathVariable Long id){
+        productoService.eliminarActivo(id);
+        return ResponseEntity.ok().build();
+    }
+
 }
