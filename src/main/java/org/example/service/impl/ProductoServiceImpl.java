@@ -151,9 +151,13 @@ public class ProductoServiceImpl implements ProductoService {
     public ProductoResponse getResponse(ProductoEntity producto){
         ProductoResponse productoResponse = new ProductoResponse();
         String usuario = producto.getPersonaEntity().getUsua_crea().trim().toUpperCase();
+        String area = producto.getPersonaEntity().getArea();
+        String sede = producto.getPersonaEntity().getSede();
         productoResponse.setEstado(producto.getEstado().name());
         productoResponse.setId(producto.getId());
         productoResponse.setUsuario(usuario);
+        productoResponse.setArea(area);
+        productoResponse.setSede(sede);
         productoResponse.setNombre(producto.getNombre());
         productoResponse.setCpu(producto.getCpu());
         productoResponse.setDescripcion(producto.getDescripcion());

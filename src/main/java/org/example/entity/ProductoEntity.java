@@ -24,5 +24,6 @@ public class ProductoEntity {
     private String cpu;
     private String descripcion;
     private String foto;
+    private String edadEquipo;
     private boolean activo = true;
 }

@@ -13,6 +13,8 @@ public class ProductoResponse {
     private String estado;
     private Long id;
     private String usuario;
+    private String area;
+    private String sede;
     private String nombre;
     private String cpu;
     private String descripcion;
