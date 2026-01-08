@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -60,6 +61,7 @@ public class ProductoServiceImpl implements ProductoService {
         productoActualizar.setNombre(productoRequest.getNombre());
         productoActualizar.setCpu(productoRequest.getCpu());
         productoActualizar.setDescripcion(productoRequest.getDescripcion());
+        productoActualizar.setEdadEquipo(productoRequest.getEdad());
         if (productoRequest.getEstado() != null) {
             productoActualizar.setEstado(Estado.valueOf(productoRequest.getEstado().trim().toUpperCase()));
         }
@@ -145,6 +147,8 @@ public class ProductoServiceImpl implements ProductoService {
         producto.setCpu(productoRequest.getCpu());
         producto.setEstado(Estado.valueOf(productoRequest.getEstado().toUpperCase()));
         producto.setDescripcion(productoRequest.getDescripcion());
+        producto.setEdadEquipo(productoRequest.getEdad());
+        producto.setFechaRegistro(new Date(System.currentTimeMillis()));
         return producto;
     }
 
@@ -161,6 +165,8 @@ public class ProductoServiceImpl implements ProductoService {
         productoResponse.setNombre(producto.getNombre());
         productoResponse.setCpu(producto.getCpu());
         productoResponse.setDescripcion(producto.getDescripcion());
+        productoResponse.setEdad(producto.getEdadEquipo());
+        productoResponse.setFechaRegistro(producto.getFechaRegistro());
         productoResponse.setFoto(producto.getFoto());
         productoResponse.setActivo(producto.isActivo());
         return productoResponse;

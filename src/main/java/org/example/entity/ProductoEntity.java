@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.Date;
+
 @Entity
 @Getter
 @Setter
@@ -24,6 +26,7 @@ public class ProductoEntity {
     private String cpu;
     private String descripcion;
     private String foto;
-    private String edadEquipo;
+    private Integer edadEquipo;
+    private Date fechaRegistro;
     private boolean activo = true;
 }

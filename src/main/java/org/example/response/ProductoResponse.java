@@ -5,6 +5,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.Date;
+
 @Getter
 @Setter
 @AllArgsConstructor
@@ -18,6 +20,8 @@ public class ProductoResponse {
     private String nombre;
     private String cpu;
     private String descripcion;
+    private Integer edad;
+    private Date fechaRegistro;
     private String foto;
     private boolean activo;
 }

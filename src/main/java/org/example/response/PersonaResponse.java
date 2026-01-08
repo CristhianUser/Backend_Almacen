@@ -21,7 +21,6 @@ public class PersonaResponse {
     private String sede;
     private String area;
     private String numeroDoc;
-
     private Set<String> roles = new HashSet<>();
 
     public void setRoles(Set<String> roles){

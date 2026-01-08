@@ -16,5 +16,6 @@ public class ProductoRequest {
     private String nombre;
     private String cpu;
     private String descripcion;
+    private Integer edad;
     private MultipartFile foto;
 }
