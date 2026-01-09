@@ -120,7 +120,9 @@ public class ProductoServiceImpl implements ProductoService {
         producto.setEstado(Estado.valueOf(productoRequest.getEstado()));
         producto.setNombre(productoRequest.getNombre());
         producto.setCpu(productoRequest.getCpu());
+        producto.setEdadEquipo(productoRequest.getEdad());
         producto.setDescripcion(productoRequest.getDescripcion());
+        producto.setFechaRegistro(new Date(System.currentTimeMillis()));
         String foto = uploadFileService.urlString(file,productoRequest.getNombre());
         producto.setFoto(foto);
         productoRepository.save(producto);
