@@ -8,9 +8,9 @@ import java.util.List;
 
 public interface InformeService {
     String crearInforme(InformeRequest informeRequest);
-    String actualizarInforme(InformeRequest informeRequest);
     List<InformeResponse> listaByUsuarioInformeResponses();
     List<InformeEntity> listInformeEntities();
+    String agregarRespuesta(Long id, String estado,String respuesta);
     InformeEntity buscarInforme(Long id);
     void eliminarInforme(Long id);
 }

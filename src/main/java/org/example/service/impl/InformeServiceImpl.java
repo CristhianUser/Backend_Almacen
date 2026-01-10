@@ -1,5 +1,6 @@
 package org.example.service.impl;
 
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.example.entity.EstadoInforme;
 import org.example.entity.InformeEntity;
@@ -49,11 +50,6 @@ public class InformeServiceImpl implements InformeService {
     }
 
     @Override
-    public String actualizarInforme(InformeRequest informeRequest) {
-        return "";
-    }
-
-    @Override
     public List<InformeResponse> listaByUsuarioInformeResponses() {
         String documento = SecurityContextHolder.getContext().getAuthentication().getName();
         PersonaEntity personaEntity = personaRepository.findByNumDoc(documento).orElseThrow(() -> new UsernameNotFoundException("No se encuentra logueado"));
@@ -63,7 +59,17 @@ public class InformeServiceImpl implements InformeService {
 
     @Override
     public List<InformeEntity> listInformeEntities() {
-        return informeRepository.findAll();
+        return informeRepository.findAllByOrderByIdAsc();
+    }
+
+    @Override
+    public String agregarRespuesta(Long id, String estado ,String respuesta) {
+        InformeEntity informeEntity = informeRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("No se encontro el informe con el id solicitado"));
+        informeEntity.setEstadoInforme(EstadoInforme.valueOf(estado));
+        informeEntity.setSolucion(respuesta);
+        informeEntity.setFechaSolucion(new Date(System.currentTimeMillis()));
+        informeRepository.save(informeEntity);
+        return "Informe actualizado con exito";
     }
 
     @Override

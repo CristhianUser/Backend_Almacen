@@ -25,4 +25,11 @@ public class InformeController {
         return ResponseEntity.ok(informeService.listInformeEntities());
     }
 
+    @PutMapping("/respuestaInforme")
+    public ResponseEntity<String> respuestaInforme(@RequestParam Long id,
+                                                   @RequestParam String estado,
+                                                   @RequestParam String respuesta){
+        return ResponseEntity.ok(informeService.agregarRespuesta(id, estado, respuesta));
+    }
+
 }

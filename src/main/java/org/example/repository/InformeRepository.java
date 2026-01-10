@@ -7,4 +7,4 @@ import java.util.List;
 
 public interface InformeRepository extends JpaRepository<InformeEntity, Long>{
     List<InformeEntity> findByPersonaEntityId(Long id);
-}
+    List<InformeEntity> findAllByOrderByIdAsc();}
