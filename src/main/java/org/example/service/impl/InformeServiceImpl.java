@@ -45,6 +45,8 @@ public class InformeServiceImpl implements InformeService {
         informe.setMotivo(informeRequest.getMotivo());
         informe.setDescripcion(informeRequest.getDescripcion());
         informe.setFechaInforme(new Date(System.currentTimeMillis()));
+        informe.setFechaSolucion(null);
+        informe.setSolucion("");
         informeRepository.save(informe);
         return "Informe creados con éxito";
     }

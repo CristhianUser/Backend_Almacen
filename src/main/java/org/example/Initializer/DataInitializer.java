@@ -1,6 +1,7 @@
 package org.example.Initializer;
 
 import lombok.RequiredArgsConstructor;
+import org.example.entity.PersonaEntity;
 import org.example.entity.Rol;
 import org.example.entity.Roles;
 import org.example.repository.RolRepository;
