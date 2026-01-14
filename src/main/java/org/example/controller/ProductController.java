@@ -3,9 +3,11 @@ package org.example.controller;
 import feign.Response;
 import lombok.RequiredArgsConstructor;
 import org.example.constants.Constans;
+import org.example.entity.HistorialEntity;
 import org.example.entity.ProductoEntity;
 import org.example.request.ProductoRequest;
 import org.example.response.ProductoResponse;
+import org.example.service.HistorialService;
 import org.example.service.ProductoService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,6 +22,7 @@ import java.util.List;
 public class ProductController {
 
     private final ProductoService productoService;
+    private final HistorialService historialService;
 
     @GetMapping("/listProductos")
     public ResponseEntity<List<ProductoResponse>> listProductos(@RequestParam(name = "search", required = false) String buscar){
@@ -30,6 +33,11 @@ public class ProductController {
     public ResponseEntity<ProductoEntity> crearProducto(@RequestPart("fotoFile")MultipartFile file,
                                                         @RequestPart("producto") ProductoRequest productoRequest) throws IOException {
         return ResponseEntity.ok(productoService.crearProducto(productoRequest,file));
+    }
+
+    @GetMapping("/historial-producto/{id}")
+    public List<HistorialEntity> historialByProducto(@PathVariable Long id){
+        return historialService.historialByActivo(id);
     }
 
     @GetMapping("/producto/{id}")

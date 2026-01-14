@@ -9,6 +9,7 @@ import org.example.repository.PersonaRepository;
 import org.example.repository.ProductoRepository;
 import org.example.request.ProductoRequest;
 import org.example.response.ProductoResponse;
+import org.example.service.HistorialService;
 import org.example.service.ProductoService;
 import org.example.service.UploadFileService;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -28,6 +29,7 @@ public class ProductoServiceImpl implements ProductoService {
     private final ProductoRepository productoRepository;
     private final PersonaRepository personaRepository;
     private final UploadFileService uploadFileService;
+    private final HistorialService historialService;
 
     @Override
     public ProductoEntity crearProducto(ProductoRequest productoRequest, MultipartFile file) throws IOException {
@@ -39,6 +41,8 @@ public class ProductoServiceImpl implements ProductoService {
         ProductoEntity producto = getEntity(productoRequest);
         producto.setPersonaEntity(personaRelacionada.get());
         producto.setFoto(foto);
+        String usuario = personaRelacionada.get().getUsua_crea();
+        historialService.registrarEvento(producto,"NUEVO ACTIVO", "CREANDO NUEVO ACTIVO", usuario);
         return productoRepository.save(producto);
     }
 
@@ -51,6 +55,10 @@ public class ProductoServiceImpl implements ProductoService {
 
     @Override
     public String actualizarProducto(Long id, ProductoRequest productoRequest, MultipartFile file) {
+        String documento = SecurityContextHolder.getContext().getAuthentication().getName();
+        PersonaEntity personaEntity = personaRepository.findByNumDoc(documento).orElseThrow();
+        String usuario = personaEntity.getUsua_crea();
+
         ProductoEntity productoActualizar = productoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Producto no encontrado"));
 
@@ -75,6 +83,8 @@ public class ProductoServiceImpl implements ProductoService {
             }
         }
         productoRepository.save(productoActualizar);
+        historialService.registrarEvento(productoActualizar,"ACTUALIZACION","ACTUALIZANDO EL ACTIVO", usuario);
+
         return "Producto actualizado exitosamente";
     }
 
@@ -126,7 +136,8 @@ public class ProductoServiceImpl implements ProductoService {
         String foto = uploadFileService.urlString(file,productoRequest.getNombre());
         producto.setFoto(foto);
         productoRepository.save(producto);
-        return "Activo registrado con exito";
+        historialService.registrarEvento(producto,"CREAR ACTIVO", "CREANDO ACTIVO PROPIO", personaEntity.getUsua_crea());
+        return "Activo "+producto.getNombre()+" "+producto.getCpu()+" registrado con exito";
     }
 
     @Override

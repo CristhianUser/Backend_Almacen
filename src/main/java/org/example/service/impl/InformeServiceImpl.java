@@ -11,6 +11,7 @@ import org.example.repository.PersonaRepository;
 import org.example.repository.ProductoRepository;
 import org.example.request.InformeRequest;
 import org.example.response.InformeResponse;
+import org.example.service.HistorialService;
 import org.example.service.InformeService;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -28,6 +29,7 @@ public class InformeServiceImpl implements InformeService {
     private final PersonaRepository personaRepository;
     private final InformeRepository informeRepository;
     private final ProductoRepository productoRepository;
+    private final HistorialService historialService;
 
     @Override
     @Transactional
@@ -46,8 +48,13 @@ public class InformeServiceImpl implements InformeService {
         informe.setDescripcion(informeRequest.getDescripcion());
         informe.setFechaInforme(new Date(System.currentTimeMillis()));
         informe.setFechaSolucion(null);
-        informe.setSolucion("");
+        informe.setSolucion("En espera . . .");
         informeRepository.save(informe);
+
+        String usuario = personaEntity.getNombres() + " " +personaEntity.getApellidoPaterno() + " " +personaEntity.getApellidoMaterno();
+
+        historialService.registrarEvento(productoEntity, "INCIDENTE", informeRequest.getDescripcion(), usuario);
+
         return "Informe creados con éxito";
     }
 
@@ -65,11 +72,20 @@ public class InformeServiceImpl implements InformeService {
     }
 
     @Override
+    @Transactional
     public String agregarRespuesta(Long id, String estado ,String respuesta) {
         InformeEntity informeEntity = informeRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("No se encontro el informe con el id solicitado"));
-        informeEntity.setEstadoInforme(EstadoInforme.valueOf(estado));
+
+        EstadoInforme nuevoEstado = EstadoInforme.valueOf(estado);
         informeEntity.setSolucion(respuesta);
-        informeEntity.setFechaSolucion(new Date(System.currentTimeMillis()));
+        informeEntity.setEstadoInforme(nuevoEstado);
+
+        if (nuevoEstado == EstadoInforme.SOLUCIONADO){
+            informeEntity.setFechaSolucion(new Date(System.currentTimeMillis()));
+        }else {
+            informeEntity.setFechaSolucion(null);
+
+        }
         informeRepository.save(informeEntity);
         return "Informe actualizado con exito";
     }
@@ -91,6 +107,8 @@ public class InformeServiceImpl implements InformeService {
         informeResponse.setDescripcion(informeEntity.getDescripcion());
         informeResponse.setProducto(informeEntity.getProductoEntity().getNombre());
         informeResponse.setFecha(informeEntity.getFechaInforme());
+        informeResponse.setFechaSolucion(informeEntity.getFechaSolucion());
+        informeResponse.setSolucion(informeEntity.getSolucion());
         return informeResponse;
     }
 
