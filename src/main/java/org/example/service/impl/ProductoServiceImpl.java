@@ -59,35 +59,51 @@ public class ProductoServiceImpl implements ProductoService {
     @Override
     public String actualizarProducto(Long id, ProductoRequest productoRequest, MultipartFile file) {
         String documento = SecurityContextHolder.getContext().getAuthentication().getName();
-        PersonaEntity personaEntity = personaRepository.findByNumDoc(documento).orElseThrow();
-        String usuario = personaEntity.getUsua_crea();
+        PersonaEntity adminLog = personaRepository.findByNumDoc(documento).orElseThrow();
 
-        ProductoEntity productoActualizar = productoRepository.findById(id)
+        ProductoEntity p = productoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Producto no encontrado"));
 
-        // 2. Verificar existencia del usuario/persona
-        PersonaEntity persona = personaRepository.findById(productoRequest.getIdUsuario())
-                .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado"));
+        // 1. Capturar los cambios antes de setear los nuevos valores
+        StringBuilder cambios = new StringBuilder("Se actualizó: ");
+        boolean huboCambios = false;
 
-        productoActualizar.setNombre(productoRequest.getNombre());
-        productoActualizar.setCpu(productoRequest.getCpu());
-        productoActualizar.setDescripcion(productoRequest.getDescripcion());
-        productoActualizar.setEdadEquipo(productoRequest.getEdad());
-        if (productoRequest.getEstado() != null) {
-            productoActualizar.setEstado(Estado.valueOf(productoRequest.getEstado().trim().toUpperCase()));
+        if (!p.getNombre().equals(productoRequest.getNombre())) {
+            cambios.append(String.format("[Nombre: %s -> %s] ", p.getNombre(), productoRequest.getNombre()));
+            huboCambios = true;
         }
-        productoActualizar.setPersonaEntity(persona);
-        if (file != null && !file.isEmpty()) {
-            try {
-                String nombreImagen = uploadFileService.urlString(file, productoRequest.getNombre());
-                productoActualizar.setFoto(nombreImagen);
-            } catch (IOException e) {
-                return "Error al procesar la imagen";
+        if (!p.getCpu().equals(productoRequest.getCpu())) {
+            cambios.append(String.format("CPU: %s -> %s", p.getCpu(), productoRequest.getCpu()));
+            huboCambios = true;
+        }
+
+        // Comparar usuario asignado
+        if (!p.getPersonaEntity().getId().equals(productoRequest.getIdUsuario())) {
+            PersonaEntity nuevoUsuario = personaRepository.findById(productoRequest.getIdUsuario())
+                    .orElseThrow(() -> new EntityNotFoundException("Nuevo usuario no encontrado"));
+            cambios.append(String.format("Usuario: %s -> %s ", p.getPersonaEntity().getNombres(), nuevoUsuario.getNombres()));
+            p.setPersonaEntity(nuevoUsuario);
+            huboCambios = true;
+        }
+
+        // 2. Aplicar actualizaciones
+        p.setNombre(productoRequest.getNombre());
+        p.setCpu(productoRequest.getCpu());
+        p.setDescripcion(productoRequest.getDescripcion());
+        p.setEdadEquipo(productoRequest.getEdad());
+
+        if (productoRequest.getEstado() != null) {
+            Estado nuevoEstado = Estado.valueOf(productoRequest.getEstado().trim().toUpperCase());
+            if (p.getEstado() != nuevoEstado) {
+                cambios.append(String.format("Estado: %s -> %s ", p.getEstado(), nuevoEstado));
+                p.setEstado(nuevoEstado);
+                huboCambios = true;
             }
         }
-        productoRepository.save(productoActualizar);
-        historialService.registrarEvento(productoActualizar,"ACTUALIZACION","ACTUALIZANDO EL ACTIVO", usuario);
-
+        productoRepository.save(p);
+        if (huboCambios) {
+            historialService.registrarEvento(p, "ACTUALIZACION", cambios.toString(), adminLog.getUsua_crea());
+        }
         return "Producto actualizado exitosamente";
     }
 
@@ -151,14 +167,25 @@ public class ProductoServiceImpl implements ProductoService {
 
     @Override
     public void eliminarActivo(Long id) {
-       ProductoEntity producto = productoRepository.findById(id).orElseThrow(
-                                 () -> new RuntimeException("Producto no encontrado"));
-       producto.setActivo(!producto.isActivo());
-       productoRepository.save(producto);
-       String documento = SecurityContextHolder.getContext().getAuthentication().getName();
-       PersonaEntity usuario = personaRepository.findByNumDoc(documento).orElseThrow();
-       String usuarioResponsable = usuario.getUsua_crea();
-        historialService.registrarEvento(producto, "ESTADO", producto.getNombre()+" "+producto.getCpu(),usuarioResponsable);
+        ProductoEntity producto = productoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
+
+        // Cambiar estado lógico
+        boolean estadoAnterior = producto.isActivo();
+        producto.setActivo(!estadoAnterior);
+        productoRepository.save(producto);
+
+        // Obtener quien realiza la acción
+        String documento = SecurityContextHolder.getContext().getAuthentication().getName();
+        PersonaEntity adminLog = personaRepository.findByNumDoc(documento).orElseThrow();
+
+        // Detalle descriptivo
+        String accion = producto.isActivo() ? "Restaurado" : "Archivado";
+        String usuarioVinculado = producto.getPersonaEntity().getUsua_crea();
+        String detalle = String.format("El activo %s %s asociado a %s fue %s",
+                producto.getNombre(), producto.getCpu(), usuarioVinculado ,accion);
+
+        historialService.registrarEvento(producto, "ESTADO_LOGICO", detalle, adminLog.getUsua_crea());
     }
 
     public ProductoEntity getEntity(ProductoRequest productoRequest) {
