@@ -41,9 +41,12 @@ public class ProductoServiceImpl implements ProductoService {
         ProductoEntity producto = getEntity(productoRequest);
         producto.setPersonaEntity(personaRelacionada.get());
         producto.setFoto(foto);
-        String usuario = personaRelacionada.get().getUsua_crea();
-        historialService.registrarEvento(producto,"NUEVO ACTIVO", "CREANDO NUEVO ACTIVO", usuario);
-        return productoRepository.save(producto);
+        producto = productoRepository.save(producto);
+        String documento = SecurityContextHolder.getContext().getAuthentication().getName();
+        PersonaEntity personaLog = personaRepository.findByNumDoc(documento).orElseThrow();
+        String usuario = personaLog.getUsua_crea();
+        historialService.registrarEvento(producto, "CREACION",producto.getNombre()+" "+producto.getCpu()+" "+producto.getDescripcion(), usuario);
+        return producto;
     }
 
     @Override
@@ -136,7 +139,7 @@ public class ProductoServiceImpl implements ProductoService {
         String foto = uploadFileService.urlString(file,productoRequest.getNombre());
         producto.setFoto(foto);
         productoRepository.save(producto);
-        historialService.registrarEvento(producto,"CREAR ACTIVO", "CREANDO ACTIVO PROPIO", personaEntity.getUsua_crea());
+        historialService.registrarEvento(producto,"CREACION", producto.getNombre() +" "+producto.getCpu()+" "+producto.getDescripcion(), personaEntity.getUsua_crea());
         return "Activo "+producto.getNombre()+" "+producto.getCpu()+" registrado con exito";
     }
 
@@ -152,6 +155,10 @@ public class ProductoServiceImpl implements ProductoService {
                                  () -> new RuntimeException("Producto no encontrado"));
        producto.setActivo(!producto.isActivo());
        productoRepository.save(producto);
+       String documento = SecurityContextHolder.getContext().getAuthentication().getName();
+       PersonaEntity usuario = personaRepository.findByNumDoc(documento).orElseThrow();
+       String usuarioResponsable = usuario.getUsua_crea();
+        historialService.registrarEvento(producto, "ESTADO", producto.getNombre()+" "+producto.getCpu(),usuarioResponsable);
     }
 
     public ProductoEntity getEntity(ProductoRequest productoRequest) {
