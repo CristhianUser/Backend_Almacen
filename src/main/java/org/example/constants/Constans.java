@@ -1,6 +1,7 @@
 package org.example.constants;
 
 public class Constans {
+    public static final String ENPOINTS_SOCKET = "/inventario-TI";
     public static final String ENDPOINTS_PERMIT = "/api/auth/v1/**";
     public static final String ENDPOINTS_USER= "/api/user/v1/**";
     public static final String ENDPOINTS_ADMIN = "/api/admin/v1/**";
@@ -12,3 +13,7 @@ public class Constans {
     public static final String REFRESH = "refresh";
     public static final String ACCESS = "access";
 }
+
+
+
+

@@ -35,7 +35,7 @@ public class SecurityConfiguration {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(request ->
                         request.requestMatchers(Constans.ENDPOINTS_PERMIT).permitAll()
-                                .requestMatchers("/uploads/**").permitAll()
+                                .requestMatchers(Constans.ENPOINTS_SOCKET, Constans.ENPOINTS_SOCKET + "/**").permitAll()                                .requestMatchers("/uploads/**").permitAll()
                                 .requestMatchers(Constans.ENDPOINTS_ADMIN).hasAnyAuthority(Roles.ADMIN.name())
                                 .requestMatchers(Constans.ENDPOINTS_USER).hasAnyAuthority(Roles.USER.name())
                                 // 2. Establecer que cualquier otra solicitud debe estar autenticada

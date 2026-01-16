@@ -13,13 +13,16 @@ import org.example.request.InformeRequest;
 import org.example.response.InformeResponse;
 import org.example.service.HistorialService;
 import org.example.service.InformeService;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -30,6 +33,8 @@ public class InformeServiceImpl implements InformeService {
     private final InformeRepository informeRepository;
     private final ProductoRepository productoRepository;
     private final HistorialService historialService;
+    private final SimpMessagingTemplate messagingTemplate;
+
 
     @Override
     @Transactional
@@ -48,13 +53,21 @@ public class InformeServiceImpl implements InformeService {
         informe.setDescripcion(informeRequest.getDescripcion());
         informe.setFechaInforme(new Date(System.currentTimeMillis()));
         informe.setFechaSolucion(null);
-        informe.setSolucion("En espera . . .");
+        informe.setSolucion("En espera ...");
         informeRepository.save(informe);
 
-        String usuario = personaEntity.getNombres() + " " +personaEntity.getApellidoPaterno() + " " +personaEntity.getApellidoMaterno();
-
-        historialService.registrarEvento(productoEntity, "INCIDENTE", informeRequest.getDescripcion(), usuario);
-
+        String userLog = personaEntity.getUsua_crea();
+        StringBuilder detalles = new StringBuilder();
+        detalles.append(String.format("El activo %s %s del usuario %s en el area de %s tuvo el incidente de %s",productoEntity.getNombre(), productoEntity.getCpu(), personaEntity.getUsua_crea(),productoEntity.getPersonaEntity().getArea(), informe.getDescripcion()));
+        historialService.registrarEvento(productoEntity,"INCIDENTE" ,detalles.toString(), userLog);
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("tipo", "NUEVO_INCIDENTE");
+        payload.put("equipo", productoEntity.getNombre() + " " + productoEntity.getCpu());
+        payload.put("usuario", personaEntity.getNombres() + " " + personaEntity.getApellidoPaterno());
+        payload.put("motivo", informe.getMotivo());
+        payload.put("descripcion", informe.getDescripcion());
+        payload.put("area", personaEntity.getArea());
+        messagingTemplate.convertAndSend("/topic/admin-message", payload);
         return "Informe creados con éxito";
     }
 

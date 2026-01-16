@@ -12,14 +12,13 @@ import org.example.response.ProductoResponse;
 import org.example.service.HistorialService;
 import org.example.service.ProductoService;
 import org.example.service.UploadFileService;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -30,6 +29,7 @@ public class ProductoServiceImpl implements ProductoService {
     private final PersonaRepository personaRepository;
     private final UploadFileService uploadFileService;
     private final HistorialService historialService;
+    private final SimpMessagingTemplate messagingTemplate;
 
     @Override
     public ProductoEntity crearProducto(ProductoRequest productoRequest, MultipartFile file) throws IOException {
@@ -45,7 +45,9 @@ public class ProductoServiceImpl implements ProductoService {
         String documento = SecurityContextHolder.getContext().getAuthentication().getName();
         PersonaEntity personaLog = personaRepository.findByNumDoc(documento).orElseThrow();
         String usuario = personaLog.getUsua_crea();
-        historialService.registrarEvento(producto, "CREACION",producto.getNombre()+" "+producto.getCpu()+" "+producto.getDescripcion(), usuario);
+        StringBuilder crear = new StringBuilder();
+        crear.append(String.format("Se le creo un nuevo activo al usuario %s con los siguientes detalle %s %s %s", personaRelacionada.get().getUsua_crea(), producto.getNombre(), producto.getCpu(), producto.getDescripcion()));
+        historialService.registrarEvento(producto, "CREACION", crear.toString(), usuario);
         return producto;
     }
 
@@ -156,6 +158,11 @@ public class ProductoServiceImpl implements ProductoService {
         producto.setFoto(foto);
         productoRepository.save(producto);
         historialService.registrarEvento(producto,"CREACION", producto.getNombre() +" "+producto.getCpu()+" "+producto.getDescripcion(), personaEntity.getUsua_crea());
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("tipo", "NUEVO_ACTIVO");
+        payload.put("equipo", producto.getNombre()+" "+producto.getCpu());
+        payload.put("usuario", producto.getPersonaEntity().getUsua_crea());
+        messagingTemplate.convertAndSend("/topic/admin-message", payload);
         return "Activo "+producto.getNombre()+" "+producto.getCpu()+" registrado con exito";
     }
 
@@ -163,6 +170,11 @@ public class ProductoServiceImpl implements ProductoService {
     public void actualizarEstado(Long id, String nuevoEstado) {
         Estado estado = Estado.valueOf(nuevoEstado.trim().toUpperCase());
         productoRepository.updateEstadoOnly(id, estado);
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("tipo", "CAMBIO_ESTADO");
+        payload.put("idActivo", +id);
+        payload.put("estadoActivo", estado);
+        messagingTemplate.convertAndSend("/topic/admin-message", payload);
     }
 
     @Override
@@ -184,7 +196,6 @@ public class ProductoServiceImpl implements ProductoService {
         String usuarioVinculado = producto.getPersonaEntity().getUsua_crea();
         String detalle = String.format("El activo %s %s asociado a %s fue %s",
                 producto.getNombre(), producto.getCpu(), usuarioVinculado ,accion);
-
         historialService.registrarEvento(producto, "ESTADO_LOGICO", detalle, adminLog.getUsua_crea());
     }
 
