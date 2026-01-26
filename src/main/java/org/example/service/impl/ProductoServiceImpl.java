@@ -75,7 +75,7 @@ public class ProductoServiceImpl implements ProductoService {
             huboCambios = true;
         }
         if (!p.getCpu().equals(productoRequest.getCpu())) {
-            cambios.append(String.format("CPU: %s -> %s", p.getCpu(), productoRequest.getCpu()));
+            cambios.append(String.format("Actualizacion de Activo: %s a %s", p.getCpu(), productoRequest.getCpu()));
             huboCambios = true;
         }
 
@@ -83,7 +83,7 @@ public class ProductoServiceImpl implements ProductoService {
         if (!p.getPersonaEntity().getId().equals(productoRequest.getIdUsuario())) {
             PersonaEntity nuevoUsuario = personaRepository.findById(productoRequest.getIdUsuario())
                     .orElseThrow(() -> new EntityNotFoundException("Nuevo usuario no encontrado"));
-            cambios.append(String.format("Usuario: %s -> %s ", p.getPersonaEntity().getNombres(), nuevoUsuario.getNombres()));
+            cambios.append(String.format("Actualizacion de Usuario: %s  %s ", p.getPersonaEntity().getNombres(), nuevoUsuario.getNombres()));
             p.setPersonaEntity(nuevoUsuario);
             huboCambios = true;
         }
