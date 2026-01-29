@@ -71,11 +71,11 @@ public class ProductoServiceImpl implements ProductoService {
         boolean huboCambios = false;
 
         if (!p.getNombre().equals(productoRequest.getNombre())) {
-            cambios.append(String.format("[Nombre: %s -> %s] ", p.getNombre(), productoRequest.getNombre()));
+            cambios.append(String.format("Se actualizo el tipo de Activo", p.getNombre(), productoRequest.getNombre()));
             huboCambios = true;
         }
         if (!p.getCpu().equals(productoRequest.getCpu())) {
-            cambios.append(String.format("Actualizacion de Activo: %s a %s", p.getCpu(), productoRequest.getCpu()));
+            cambios.append(String.format("Se actualizo la caracteristica del equipo: %s a %s", p.getCpu(), productoRequest.getCpu()));
             huboCambios = true;
         }
 
@@ -83,7 +83,7 @@ public class ProductoServiceImpl implements ProductoService {
         if (!p.getPersonaEntity().getId().equals(productoRequest.getIdUsuario())) {
             PersonaEntity nuevoUsuario = personaRepository.findById(productoRequest.getIdUsuario())
                     .orElseThrow(() -> new EntityNotFoundException("Nuevo usuario no encontrado"));
-            cambios.append(String.format("Actualizacion de Usuario: %s  %s ", p.getPersonaEntity().getNombres(), nuevoUsuario.getNombres()));
+            cambios.append(String.format("Se actualizo la asignacion a un nuevo usuario: %s  %s ", p.getPersonaEntity().getNombres(), nuevoUsuario.getNombres()));
             p.setPersonaEntity(nuevoUsuario);
             huboCambios = true;
         }
@@ -97,7 +97,7 @@ public class ProductoServiceImpl implements ProductoService {
         if (productoRequest.getEstado() != null) {
             Estado nuevoEstado = Estado.valueOf(productoRequest.getEstado().trim().toUpperCase());
             if (p.getEstado() != nuevoEstado) {
-                cambios.append(String.format("Estado: %s -> %s ", p.getEstado(), nuevoEstado));
+                cambios.append(String.format("Se actualizo el estado del Equipo: %s -> %s ", p.getEstado(), nuevoEstado));
                 p.setEstado(nuevoEstado);
                 huboCambios = true;
             }
@@ -169,10 +169,14 @@ public class ProductoServiceImpl implements ProductoService {
     @Override
     public void actualizarEstado(Long id, String nuevoEstado) {
         Estado estado = Estado.valueOf(nuevoEstado.trim().toUpperCase());
+        ProductoEntity producto = productoRepository.findById(id).orElseThrow();
         productoRepository.updateEstadoOnly(id, estado);
+
         Map<String, Object> payload = new HashMap<>();
         payload.put("tipo", "CAMBIO_ESTADO");
         payload.put("idActivo", +id);
+        payload.put("usuario", producto.getPersonaEntity().getUsua_crea());
+        payload.put("activo", producto.getNombre());
         payload.put("estadoActivo", estado);
         messagingTemplate.convertAndSend("/topic/admin-message", payload);
     }
@@ -191,7 +195,7 @@ public class ProductoServiceImpl implements ProductoService {
         String documento = SecurityContextHolder.getContext().getAuthentication().getName();
         PersonaEntity adminLog = personaRepository.findByNumDoc(documento).orElseThrow();
 
-        // Detalle descriptivo
+        // Detalle descriptivol
         String accion = producto.isActivo() ? "Restaurado" : "Archivado";
         String usuarioVinculado = producto.getPersonaEntity().getUsua_crea();
         String detalle = String.format("El activo %s %s asociado a %s fue %s",

@@ -16,6 +16,7 @@ import java.util.Set;
 public class PersonaResponse {
     private Long id;
     private String nombres;
+    private String empresa;
     private String apellidoPaterno;
     private String apellidoMaterno;
     private String sede;

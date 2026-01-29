@@ -55,6 +55,7 @@ public class PersonaServiceImpl implements PersonaService {
         if (personaRepository.findByNumDoc(personaEntity.getNumDoc()).isPresent()){
             throw new RuntimeException("Ya exise un usuario registrado con ese numero de documento");
         }
+        personaEntity.setEmpresa(request.getEmpresa());
         personaEntity.setRoles(Collections.singleton(getRoles(Roles.USER)));
         personaRepository.save(personaEntity);
         PersonaResponse p1 = getResponse(personaEntity);
@@ -223,6 +224,7 @@ public class PersonaServiceImpl implements PersonaService {
         PersonaResponse personaResponse = new PersonaResponse();
         personaResponse.setId(personaEntity.getId());
         personaResponse.setNombres(personaEntity.getNombres());
+        personaResponse.setEmpresa(personaEntity.getEmpresa());
         personaResponse.setApellidoPaterno(personaEntity.getApellidoPaterno());
         personaResponse.setApellidoMaterno(personaEntity.getApellidoMaterno());
         personaResponse.setSede(personaEntity.getSede());

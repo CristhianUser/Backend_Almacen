@@ -13,4 +13,5 @@ public class PersonaRequest {
     private String sede;
     private String area;
     private String password;
+    private String empresa;
 }

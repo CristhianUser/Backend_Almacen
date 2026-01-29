@@ -35,7 +35,6 @@ public class InformeServiceImpl implements InformeService {
     private final HistorialService historialService;
     private final SimpMessagingTemplate messagingTemplate;
 
-
     @Override
     @Transactional
     public String crearInforme(InformeRequest informeRequest) {
@@ -62,8 +61,8 @@ public class InformeServiceImpl implements InformeService {
         historialService.registrarEvento(productoEntity,"INCIDENTE" ,detalles.toString(), userLog);
         Map<String, Object> payload = new HashMap<>();
         payload.put("tipo", "NUEVO_INCIDENTE");
-        payload.put("equipo", productoEntity.getNombre() + " " + productoEntity.getCpu());
-        payload.put("usuario", personaEntity.getNombres() + " " + personaEntity.getApellidoPaterno());
+        payload.put("equipo", productoEntity.getNombre());
+        payload.put("usuario", userLog);
         payload.put("motivo", informe.getMotivo());
         payload.put("descripcion", informe.getDescripcion());
         payload.put("area", personaEntity.getArea());
