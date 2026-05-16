@@ -1,9 +1,8 @@
 package org.example.Initializer;
 
 import lombok.RequiredArgsConstructor;
-import org.example.entity.PersonaEntity;
-import org.example.entity.Rol;
-import org.example.entity.Roles;
+import org.example.entity.*;
+import org.example.repository.EmpresaRepository;
 import org.example.repository.RolRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
@@ -12,6 +11,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class DataInitializer implements CommandLineRunner {
     private final RolRepository rolRepository;
+    private final EmpresaRepository empresaRepository;
 
     @Override
     public void run(String... args) throws Exception {
@@ -28,5 +28,18 @@ public class DataInitializer implements CommandLineRunner {
             rolAdmin.setNombreRol(Roles.ADMIN.name());
             rolRepository.save(rolAdmin);
         }
+
+        if(empresaRepository.findByNomEmpresa(Empresas.CNA.name()).isEmpty()){
+            EmpresaEntity empresaEntity = new EmpresaEntity();
+            empresaEntity.setNomEmpresa(Empresas.CNA.name());
+            empresaRepository.save(empresaEntity);
+        }
+
+        if(empresaRepository.findByNomEmpresa(Empresas.ETUL4SA.name()).isEmpty()){
+            EmpresaEntity empresaEntity = new EmpresaEntity();
+            empresaEntity.setNomEmpresa(Empresas.ETUL4SA.name());
+            empresaRepository.save(empresaEntity);
+        }
+
     }
 }

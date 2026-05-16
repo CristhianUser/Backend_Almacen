@@ -3,10 +3,12 @@ package org.example.service.impl;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.example.constants.Constans;
+import org.example.entity.EmpresaEntity;
 import org.example.entity.PersonaEntity;
 import org.example.entity.Rol;
 import org.example.entity.Roles;
 import org.example.ofeign.ReniecClient;
+import org.example.repository.EmpresaRepository;
 import org.example.repository.PersonaRepository;
 import org.example.repository.RolRepository;
 import org.example.request.PersonaRequest;
@@ -48,6 +50,7 @@ public class PersonaServiceImpl implements PersonaService {
     private final AuthenticationManager authenticationManager;
     private final UsuarioService usuarioService;
     private final JwtService jwtService;
+    private final EmpresaRepository empresaRepository;
 
     @Override
     public PersonaResponse crearPersona(PersonaRequest request) throws Exception {
@@ -55,8 +58,8 @@ public class PersonaServiceImpl implements PersonaService {
         if (personaRepository.findByNumDoc(personaEntity.getNumDoc()).isPresent()){
             throw new RuntimeException("Ya exise un usuario registrado con ese numero de documento");
         }
-        personaEntity.setEmpresa(request.getEmpresa());
         personaEntity.setRoles(Collections.singleton(getRoles(Roles.USER)));
+        personaEntity.setEmpresa(getEmpresa(request.getEmpresa()));
         personaRepository.save(personaEntity);
         PersonaResponse p1 = getResponse(personaEntity);
         return p1;
@@ -224,11 +227,11 @@ public class PersonaServiceImpl implements PersonaService {
         PersonaResponse personaResponse = new PersonaResponse();
         personaResponse.setId(personaEntity.getId());
         personaResponse.setNombres(personaEntity.getNombres());
-        personaResponse.setEmpresa(personaEntity.getEmpresa());
         personaResponse.setApellidoPaterno(personaEntity.getApellidoPaterno());
         personaResponse.setApellidoMaterno(personaEntity.getApellidoMaterno());
         personaResponse.setSede(personaEntity.getSede());
         personaResponse.setArea(personaEntity.getArea());
+        personaResponse.setEmpresa(personaEntity.getEmpresa().getNomEmpresa());
         personaResponse.setNumeroDoc(personaEntity.getNumDoc());
         return personaResponse;
     }
@@ -236,6 +239,11 @@ public class PersonaServiceImpl implements PersonaService {
     private Rol getRoles(Roles rolBuscado){
         return rolRepository.findByNombreRol(rolBuscado.name())
                 .orElseThrow(()-> new RuntimeException("Rol no existe"));
+    }
+
+    private EmpresaEntity getEmpresa(String empresaNom){
+        EmpresaEntity empresaReg = empresaRepository.findByNomEmpresa(empresaNom).orElseThrow(() -> new RuntimeException("No existe la empresa"));
+        return empresaReg;
     }
 
 }
